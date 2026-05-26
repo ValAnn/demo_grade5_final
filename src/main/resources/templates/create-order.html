@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Оформить заказ</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="page">
+    <div class="top">
+        <h1>Оформление заказа</h1>
+        <div class="nav"><a th:href="@{/products}">Товары</a><a th:href="@{/orders/my}">Мои заказы</a></div>
+    </div>
+    <form class="form-box" th:action="@{/orders/create}" th:object="${orderCreateDto}" method="post">
+        <div class="error" th:if="${#fields.hasErrors('items')}" th:errors="*{items}"></div>
+        <h3>Товары</h3>
+        <div id="container">
+            <div class="order-item row">
+                <select name="items[0].productId" required>
+                    <option value="">Выберите товар</option>
+                    <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name} + ' · ' + ${p.price} + ' ₽'"></option>
+                </select>
+                <input type="number" name="items[0].quantity" value="1" min="1" required>
+                <button class="btn danger" type="button" onclick="this.parentElement.remove()">Удалить</button>
+            </div>
+        </div>
+        <div class="actions">
+            <button class="btn" type="button" onclick="addRow()">Добавить товар</button>
+            <button class="btn main" type="submit">Создать заказ</button>
+            <a class="btn" th:href="@{/products}">Отмена</a>
+        </div>
+    </form>
+</div>
+<script>
+let count = 1;
+function addRow() {
+    const first = document.querySelector('.order-item');
+    const row = first.cloneNode(true);
+    row.querySelector('select').name = `items[${count}].productId`;
+    row.querySelector('select').value = '';
+    row.querySelector('input').name = `items[${count}].quantity`;
+    row.querySelector('input').value = 1;
+    document.getElementById('container').appendChild(row);
+    count++;
+}
+</script>
+</body>
+</html>

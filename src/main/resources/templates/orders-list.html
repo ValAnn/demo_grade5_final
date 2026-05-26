@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Заказы</title>
+    
+    <style>
+        .loader {
+            display: none;
+        }
+
+        .loader.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="top">
+        <h1 th:text="${adminPage} ? 'Все заказы' : 'Мои заказы'">Заказы</h1>
+        <div class="nav">
+            <a th:href="@{/products}">Товары</a>
+            <a th:href="@{/orders/my}">Мои заказы</a>
+            <a th:href="@{/orders}" sec:authorize="hasRole('ADMIN')">Все заказы</a>
+            <a th:href="@{/users}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn" type="submit">Выход</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="message" th:if="${message}" th:text="${message}"></div>
+
+    <div class="actions">
+        <a class="btn main" th:href="@{/orders/create}">Новый заказ</a>
+        <form th:action="@{/orders/generate}" method="post" sec:authorize="hasRole('ADMIN')">
+            <button class="btn" type="submit">Тестовые данные</button>
+        </form>
+    </div>
+
+    <form class="filter" th:action="${adminPage} ? @{/orders} : @{/orders/my}" method="get">
+        <label class="field">Товар
+            <input type="text" name="productName" th:value="${productName}" placeholder="Название товара">
+        </label>
+        <label class="field">Сумма от
+            <input type="number" step="0.01" name="minSum" th:value="${minSum}">
+        </label>
+        <label class="field">Сумма до
+            <input type="number" step="0.01" name="maxSum" th:value="${maxSum}">
+        </label>
+        <label class="field" th:if="${adminPage}">Покупатель
+            <select name="userId">
+                <option value="">Все</option>
+                <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.email}" th:selected="${userId != null and userId == u.id}"></option>
+            </select>
+        </label>
+        <button class="btn main" type="submit">Искать</button>
+        <a class="btn" th:href="${adminPage} ? @{/orders} : @{/orders/my}">Сбросить</a>
+    </form>
+
+    <p class="muted" th:if="${#lists.isEmpty(ordersAttribute)}">Заказы не найдены</p>
+
+    <div class="grid" th:unless="${#lists.isEmpty(ordersAttribute)}">
+        <div class="card" th:each="order : ${ordersAttribute}">
+            <h3 th:text="'Заказ №' + ${order.id}">Заказ</h3>
+            <p th:text="${order.userEmail != null ? order.userName + ' · ' + order.userEmail : 'Покупатель'}">Покупатель</p>
+
+            <ul class="items">
+                <li th:each="item : ${order.items}" th:text="${item.productName} + ' — ' + ${item.quantity} + ' шт.'">Товар</li>
+            </ul>
+
+            <p><b th:text="${order.totalSum} + ' ₽'">0</b></p>
+
+            <div class="actions" sec:authorize="hasRole('ADMIN')">
+                <form th:action="@{/orders/delete/{id}(id=${order.id})}" method="post">
+                    <button class="btn danger" type="submit">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loader" class="loader">Загрузка...</div>
+
+<script>
+    document.querySelectorAll("form").forEach(form => {
+        form.addEventListener("submit", () => {
+            document.getElementById("loader").classList.add("active");
+        });
+    });
+</script>
+</body>
+</html>

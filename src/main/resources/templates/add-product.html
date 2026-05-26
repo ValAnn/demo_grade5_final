@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить товар</title>
+</head>
+<body>
+    <h2>Новый товар</h2>
+    <form th:action="@{/products/add}" th:object="${productDto}" method="POST">
+        <p>
+            Название: <input type="text" th:field="*{name}" required><br>
+            <span style="color:red" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </p>
+        <p>
+            Цена: <input type="number" step="0.01" th:field="*{price}" required><br>
+            <span style="color:red" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+        </p>
+        <p>
+            Скидка (%): <input type="number" step="0.1" th:field="*{discountPercent}"><br>
+            <span style="color:red" th:if="${#fields.hasErrors('discountPercent')}" th:errors="*{discountPercent}"></span>
+        </p>
+        <p>
+            Скидка (руб): <input type="number" step="0.1" th:field="*{discountFlat}"><br>
+            <span style="color:red" th:if="${#fields.hasErrors('discountFlat')}" th:errors="*{discountFlat}"></span>
+        </p>
+        <button type="submit">Сохранить</button>
+        <a th:href="@{/products}">Отмена</a>
+    </form>
+</body>
+</html>
